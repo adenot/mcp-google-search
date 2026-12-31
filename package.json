@@ -12,6 +12,7 @@
   "scripts": {
     "build": "npx tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "prepare": "npm run build",
+    "test": "npm run build && node --test test/safe-fetch.test.mjs",
     "watch": "npx tsc --watch",
     "inspector": "npx @modelcontextprotocol/inspector build/index.js",
     "prepublishOnly": "npm run build"
