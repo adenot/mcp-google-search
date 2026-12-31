@@ -62,6 +62,7 @@ Extract content from any webpage:
 - Extract page title and main text
 - Clean content by removing scripts and styles
 - Return structured data with title, text, and URL
+- Only public `http` and `https` addresses can be read. Loopback, private-network and cloud metadata addresses are refused, including through DNS or a redirect. If you set `HTTPS_PROXY` or `HTTP_PROXY`, the proxy makes the connection, so restrict internal destinations there too.
 
 ## Installation
 

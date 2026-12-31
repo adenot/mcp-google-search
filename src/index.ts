@@ -10,6 +10,7 @@ import {
 import axios, { AxiosProxyConfig } from 'axios';
 import * as cheerio from 'cheerio';
 import { URL } from 'url';
+import { BlockedUrlError, fetchPublic } from './safe-fetch.js';
 
 const API_KEY = process.env.GOOGLE_API_KEY;
 const SEARCH_ENGINE_ID = process.env.GOOGLE_SEARCH_ENGINE_ID;
@@ -139,7 +140,7 @@ class SearchServer {
         },
         {
           name: 'read_webpage',
-          description: 'Fetch and extract text content from a webpage',
+          description: 'Fetch and extract text content from a public webpage',
           inputSchema: {
             type: 'object',
             properties: {
@@ -215,9 +216,11 @@ class SearchServer {
 
         try {
           const proxyConfig = createProxyConfig();
-          const response = await axios.get(url, {
-            proxy: proxyConfig,
-          });
+          const response = await fetchPublic(
+            url,
+            (target, options) => axios.get(target, { ...options, proxy: proxyConfig }),
+            { viaProxy: proxyConfig !== false }
+          );
           const $ = cheerio.load(response.data);
 
           // Remove script and style elements
@@ -238,7 +241,7 @@ class SearchServer {
             ],
           };
         } catch (error) {
-          if (axios.isAxiosError(error)) {
+          if (axios.isAxiosError(error) || error instanceof BlockedUrlError) {
             return {
               content: [
                 {
